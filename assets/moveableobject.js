@@ -289,7 +289,7 @@ class MoveableObject extends BaseObject {
 	HandleMove(dir) {
 		let x;
 		BaseObject.prototype.HandleMove.call(this, dir);
-		let box = this.div.getBoundingClientRect();
+		let box = this.outerdiv.getBoundingClientRect();
 		//if item is on current page, move it off
 		//if item is on new page, move it on
 		//other items stay where they are

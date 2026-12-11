@@ -87,6 +87,10 @@ let AllEffects = [];
 //currently animating a page change
 let pageIsChanging = false;
 
+//emoji picker is open
+//don't use hotkeys
+let bEmojiPickerOpen = false;
+
 //quick log
 function log(s) {
 	console.log("**QUICK DISPLAY**: " + s);
@@ -94,6 +98,19 @@ function log(s) {
 
 //keypress detect
 document.addEventListener('keyup', function(event) {
+	//check if any context menus are open
+	let t = document.getElementsByClassName("context");
+	let bContextOpen = false;
+	for ( let entry of t ) {
+		//check if any context menus are open
+		if ( entry && $(entry).css('display') != 'none' ) {
+			bContextOpen = true;
+		}
+	}
+	//don't process keypresses when searching emojis!
+	if ( bEmojiPickerOpen ) {
+		return;
+	}
 	switch ( event.key ) {
 		//TEST
 		//TODO: delete this
@@ -103,18 +120,18 @@ document.addEventListener('keyup', function(event) {
 		//OBJECTS: space bar
 		case " ":
 			for ( let Obj of AllObjects.concat(AllBackgrounds).concat(AllEffects) ) {
-				Obj && Obj.IsOnPage() && Obj.SpaceBar();
+				!bContextOpen && Obj && Obj.IsOnPage() && Obj.SpaceBar();
 			}
 			break;
 		//OBJECTS: paint
 		case "p":
-			StartDrawing();
+			!bContextOpen && StartDrawing();
 			break;
 		//OBJECTS: erase
 		case "e":
 			for ( let Obj of AllObjects.concat(AllBackgrounds).concat(AllEffects) ) {
 				if ( Obj && Obj.IsOnPage() && Obj instanceof DrawingObj ) {
-					Obj.buttonerase.click();
+					!bContextOpen && Obj.buttonerase.click();
 				}
 			}
 			break;
@@ -122,7 +139,7 @@ document.addEventListener('keyup', function(event) {
 		case "m":
 			for ( let Obj of AllObjects.concat(AllBackgrounds).concat(AllEffects) ) {
 				if ( Obj && Obj instanceof DrawingObj ) {
-					Obj.buttonmouse.click();
+					!bContextOpen && Obj.buttonmouse.click();
 				}
 			}
 		//SETTINGS: blur toggle
@@ -733,6 +750,14 @@ let myPicker = new EmojiPicker({ container: '#emoj-menu' });
 //handles emoji selector clicks
 myPicker.on('emojiClick', (emoji) => {
 	AllObjects.push(new EmojiObj(emoji.char));
+});
+
+myPicker.on("pickerOpen", function() {
+	bEmojiPickerOpen = true;
+});
+
+myPicker.on("pickerClose", function() {
+	bEmojiPickerOpen = false;
 });
 
 
